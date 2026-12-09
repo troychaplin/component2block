@@ -159,4 +159,13 @@ export function kebabToTitle(str) {
 export function camelToKebab(str) {
     return str.replace(/([A-Z])/g, '-$1').toLowerCase();
 }
+/**
+ * Kebab-case a key the way WordPress does when it turns `settings.custom` into
+ * `--wp--custom--*` variables (`_wp_to_kebab_case()`, after lodash's kebabCase):
+ * words and digit runs become separate segments, so `fontWeight` → `font-weight`
+ * and `2xl` → `2-xl`.
+ */
+export function wpKebabCase(str) {
+    return (str.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+/g) ?? []).join('-').toLowerCase();
+}
 //# sourceMappingURL=types.js.map

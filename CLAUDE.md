@@ -13,7 +13,7 @@ c2b.config.json → loadConfig() → C2bConfig (normalized)
   → generateTokensCss()      → tokens.css (CSS custom properties)
   → generateFontsCss()       → fonts.css (@font-face declarations)
   → generateContentScss()    → base-styles.scss (base styles)
-  → generateTokensWpCss()    → tokens.wp.css (WP preset mappings, only when themeable: true)
+  → generateTokensWpCss()    → {prefix}-tokens.wp.css in srcDir (always) + tokens.wp.css in wpTheme (only when themeable: true)
   → generateThemeJson()      → theme.json (WordPress settings + styles)
   → generateIntegratePhp()   → integrate.php (PHP hooks, from template)
   → copyFontFiles()          → dist/fonts/{slug}/ (copies .woff2 files when fontsDir + bundleFonts)
@@ -87,7 +87,7 @@ User-facing category names map to internal names via `INPUT_CATEGORY_MAP` (e.g. 
 | Output | Effect of `cssOnly: true` |
 |---|---|
 | `tokens.css` | CSS var is emitted normally |
-| `tokens.wp.css` (themeable mode) | CSS var is emitted with the hardcoded value, never with a `var(--wp--preset--*, fallback)` mapping |
+| `tokens.wp.css` (both the srcDir and themeable wpTheme copies) | CSS var is emitted with the hardcoded value, never with a `var(--wp--preset--*, fallback)` or `var(--wp--custom--*, fallback)` mapping |
 | `theme.json` preset arrays (`settings.color.palette`, `settings.spacing.spacingSizes`, `settings.typography.fontSizes`, `settings.shadow.presets`, …) | Excluded |
 | `theme.json` `settings.custom.*` | Excluded (including custom-only categories like `fontWeight`, `lineHeight`, `radius`, `transition`) |
 | `baseStyles` reference → SCSS | Still resolves: emits `var(--{prefix}--{segment}-{key})` |
@@ -118,9 +118,11 @@ Link's `hoverColor` generates `:hover` pseudo-class in both theme.json (nested `
 ### Locked vs Themeable Mode
 
 - **`themeable: false`** (default): Hardcoded token values, `custom`/`customDuotone`/`customGradient` set to `false` in theme.json. integrate.php enforces layout lock and editor restrictions at theme layer.
-- **`themeable: true`**: Generates `tokens.wp.css` mapping to `--wp--preset--*` variables. No editor restrictions. Theme has full control.
+- **`themeable: true`**: Writes `tokens.wp.css` next to theme.json for `integrate.php` to enqueue. No editor restrictions. Theme has full control.
 
 Auto-detection in integrate.php: presence of `tokens.wp.css` = themeable, absence = locked.
+
+The WP-mapped tokens themselves are not a themeable-only concern: `{srcDir}/{prefix}-tokens.wp.css` is written in every mode for stylesheets that load inside WordPress (a block theme's own CSS), so theme.json is the single source of every token there. `generateTokensWpCss` maps preset tokens to `var(--wp--preset--{category}--{slug}, fallback)` and `settings.custom` tokens to `var(--wp--custom--{category}--{key}, fallback)`, kebab-cased with `wpKebabCase()` to match WordPress's `_wp_to_kebab_case()`. `cssOnly` and excluded (`zIndex`) tokens stay hardcoded.
 
 ### Font Bundling
 
@@ -134,7 +136,9 @@ The generate pipeline handles fonts in two passes:
 
 ### WordPress theme.json Cascade
 
-5 layers: core defaults → library base (via `wp_theme_json_data_default`) → parent theme → child theme → user Global Styles. The library registers at the default layer so themes can override.
+5 layers: core defaults → library base (via `wp_theme_json_data_default`) → parent theme → child theme → user Global Styles. On the `integrate.php` route (hybrid themes and plugins) the library registers at the default layer so themes can override.
+
+Generated block themes are different: the library's theme JSON becomes the theme's own `theme.json` (the theme layer), so Global Styles and style variations can change its presets. See `docs/block-themes/`.
 
 ## File Structure
 

@@ -17,6 +17,14 @@ Prefix the change with one of these keywords:
 
 ## [Unreleased]
 
+### Added
+
+- `{prefix}-tokens.wp.css` in `srcDir` (and copied to `outputDir`) in every mode: the tokens mapped onto the theme.json presets and custom values, for stylesheets that load inside WordPress, such as a block theme's own CSS. It sits beside `{prefix}-tokens.css`, which keeps the hardcoded values. The `wpTheme` copy, `tokens.wp.css`, is still written only when `themeable: true`, so `integrate.php`'s locked/themeable detection is unchanged.
+
+### Changed
+
+- The WP-mapped tokens now map tokens in `settings.custom` too. `fontWeight`, `lineHeight`, `radius`, `transition` and unnamed `shadow` tokens emit `var(--wp--custom--{category}--{key}, fallback)` instead of a hardcoded value, so a theme that overrides `settings.custom` reaches the components. Names follow WordPress's own kebab-casing (`2xl` becomes `2-xl`). `cssOnly` tokens stay hardcoded.
+
 ## [0.9.0] - 2026-10-12
 
 Viewport handling now matches WordPress core exactly (checked against Gutenberg trunk: `WP_Theme_JSON::get_viewport_media_queries()` and the editor's `global-styles-engine` viewport utils), so component media queries and WordPress's `@mobile` / `@tablet` block styles, block visibility, and editor device previews always switch at the same widths.

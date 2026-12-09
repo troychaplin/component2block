@@ -12,5 +12,6 @@ Documentation for integrating component2block with WordPress — theme setup, lo
 
 ## Related
 
+- [Block Themes](../block-themes/README.md) — Generating a full block theme from components with Block Runner, where the library is the theme layer rather than the default layer
 - [Configuration Reference](../config/README.md) — Config fields, token categories, and per-category guides
 - [Guides](../guides/README.md) — Token syntax, markup patterns, and Storybook setup

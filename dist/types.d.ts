@@ -254,4 +254,11 @@ export declare function kebabToTitle(str: string): string;
  * e.g. "fontFamily" → "font-family"
  */
 export declare function camelToKebab(str: string): string;
+/**
+ * Kebab-case a key the way WordPress does when it turns `settings.custom` into
+ * `--wp--custom--*` variables (`_wp_to_kebab_case()`, after lodash's kebabCase):
+ * words and digit runs become separate segments, so `fontWeight` → `font-weight`
+ * and `2xl` → `2-xl`.
+ */
+export declare function wpKebabCase(str: string): string;
 //# sourceMappingURL=types.d.ts.map

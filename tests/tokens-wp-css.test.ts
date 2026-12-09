@@ -70,13 +70,13 @@ describe('generateTokensWpCss', () => {
     expect(output).toContain('--test--font-size-xs: 0.75rem;');
   });
 
-  it('always uses hardcoded values for fontWeight (no wp preset)', () => {
-    expect(output).toContain('--test--font-weight-bold: 700;');
+  it('maps fontWeight to its theme.json settings.custom value', () => {
+    expect(output).toContain('--test--font-weight-bold: var(--wp--custom--font-weight--bold, 700);');
     expect(output).not.toContain('--wp--preset--font-weight');
   });
 
-  it('always uses hardcoded values for radius (no wp preset)', () => {
-    expect(output).toContain('--test--radius-md: 4px;');
+  it('maps radius to its theme.json settings.custom value', () => {
+    expect(output).toContain('--test--radius-md: var(--wp--custom--radius--md, 4px);');
     expect(output).not.toContain('--wp--preset--radius');
   });
 
@@ -109,8 +109,48 @@ describe('generateTokensWpCss — shadow presets', () => {
     );
   });
 
-  it('uses hardcoded value for shadow tokens without slug', () => {
-    expect(output).toContain('--test--shadow-custom: 0 0 0 2px rgb(0 0 0 / 0.2);');
+  it('maps shadow tokens without slug to their settings.custom value', () => {
+    expect(output).toContain(
+      '--test--shadow-custom: var(--wp--custom--shadow--custom, 0 0 0 2px rgb(0 0 0 / 0.2));',
+    );
+  });
+});
+
+describe('generateTokensWpCss — settings.custom mapping', () => {
+  const customConfig: C2bConfig = {
+    prefix: 'test',
+    srcDir: 'src/styles',
+    themeDir: 'dist/wp',
+    bundleFonts: false,
+    tokens: {
+      lineHeight: {
+        tight: { value: '1.2' },
+        hidden: { value: '1', cssOnly: true },
+      },
+      radius: {
+        '2xl': { value: '16px' },
+      },
+      transition: {
+        extraSlow: { value: '600ms ease' },
+      },
+    },
+  };
+
+  const output = generateTokensWpCss(customConfig);
+
+  it('kebab-cases the category the way WordPress does', () => {
+    expect(output).toContain('--test--line-height-tight: var(--wp--custom--line-height--tight, 1.2);');
+  });
+
+  it('splits digits and camelCase in keys the way WordPress does', () => {
+    expect(output).toContain('--test--radius-2xl: var(--wp--custom--radius--2-xl, 16px);');
+    expect(output).toContain(
+      '--test--transition-extraSlow: var(--wp--custom--transition--extra-slow, 600ms ease);',
+    );
+  });
+
+  it('keeps cssOnly tokens hardcoded, since theme.json leaves them out', () => {
+    expect(output).toContain('--test--line-height-hidden: 1;');
   });
 });
 

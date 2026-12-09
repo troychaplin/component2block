@@ -1,5 +1,5 @@
 import type { C2bConfig } from '../types.js';
-import { CATEGORY_REGISTRY, CATEGORY_ORDER, DEFAULT_FLUID, camelToKebab } from '../types.js';
+import { CATEGORY_REGISTRY, CATEGORY_ORDER, DEFAULT_FLUID, camelToKebab, wpKebabCase } from '../types.js';
 import { buildFluidClamp } from './fluid.js';
 import { appendRootTokens } from './root-tokens.js';
 
@@ -33,6 +33,11 @@ export function generateTokensWpCss(config: C2bConfig): string {
 
       if (def.wpPreset && entry.slug) {
         lines.push(`  ${varName}: var(${def.wpPreset}--${entry.slug}, ${fallback});`);
+      } else if (def.custom && !def.exclude && !entry.cssOnly) {
+        // theme.json puts this token in settings.custom (see theme-json.ts), which
+        // WordPress outputs as --wp--custom--{category}--{key}
+        const customVar = `--wp--custom--${wpKebabCase(def.custom)}--${wpKebabCase(key)}`;
+        lines.push(`  ${varName}: var(${customVar}, ${fallback});`);
       } else {
         lines.push(`  ${varName}: ${fallback};`);
       }

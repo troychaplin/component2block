@@ -44,10 +44,10 @@ describe('integration: generate() — default (locked)', () => {
     rmSync(TEST_DIR, { recursive: true, force: true });
   });
 
-  it('generates expected files without tokens.wp.css', () => {
+  it('generates expected files, with the WP-mapped tokens in srcDir but not wpTheme', () => {
     const result = generate(CONFIG_PATH, TEST_DIR);
 
-    expect(result.files).toHaveLength(8);
+    expect(result.files).toHaveLength(10);
 
     const paths = result.files.map((f) => f.path);
     expect(paths).toContain('src/inttest-tokens.css');
@@ -58,8 +58,17 @@ describe('integration: generate() — default (locked)', () => {
     expect(paths).not.toContain('src/_inttest-variables.scss');
     expect(paths).toContain('out/wp/inttest-tokens.css');
     expect(paths).not.toContain('out/wp/tokens.wp.css');
+    expect(paths).toContain('src/inttest-tokens.wp.css');
+    expect(paths).toContain('out/wp/inttest-tokens.wp.css');
     expect(paths).toContain('out/wp/theme-inttest.json');
     expect(paths).toContain('out/wp/integrate.php');
+  });
+
+  it('writes the srcDir WP-mapped tokens in locked mode', () => {
+    const content = readFileSync(resolve(TEST_DIR, 'src/inttest-tokens.wp.css'), 'utf-8');
+    expect(content).toContain('--inttest--color-primary: var(--wp--preset--color--primary, #ff0000);');
+    expect(content).toContain('--inttest--font-weight-bold: var(--wp--custom--font-weight--bold, 700);');
+    expect(content).toContain('--inttest--z-modal: 300;');
   });
 
   it('writes tokens.css with correct content', () => {
@@ -343,7 +352,7 @@ describe('integration: generate() — themeable', () => {
   it('generates tokens.wp.css when themeable is true', () => {
     const result = generate(WP_CONFIG_PATH, WP_TEST_DIR);
 
-    expect(result.files).toHaveLength(9);
+    expect(result.files).toHaveLength(11);
 
     const paths = result.files.map((f) => f.path);
     expect(paths).toContain('src/inttest-tokens.css');
@@ -372,7 +381,7 @@ describe('integration: generate() — themeable', () => {
     expect(content).toContain(
       '--inttest--spacing-md: var(--wp--preset--spacing--40, 1rem);',
     );
-    expect(content).toContain('--inttest--font-weight-bold: 700;');
+    expect(content).toContain('--inttest--font-weight-bold: var(--wp--custom--font-weight--bold, 700);');
   });
 });
 

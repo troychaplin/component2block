@@ -16,7 +16,7 @@ Output-related fields are grouped under the `output` key:
 |-------|----------|---------|-------------|
 | `output.srcDir` | No | `src/styles` | Directory for generated source files (tokens.css, fonts.css, base-styles.scss) |
 | `output.themeDir` | No | `dist/wp` | Output directory for WordPress files |
-| `output.themeable` | No | `false` | When `true`, generates `tokens.wp.css` with `--wp--preset--*` mappings |
+| `output.themeable` | No | `false` | When `true`, writes `tokens.wp.css` next to theme.json for `integrate.php` to enqueue, and leaves the editor unlocked |
 | `output.fontsDir` | No | — | Directory containing font source files organized by family slug (e.g. `public/fonts`). When set, enables font file copying to dist |
 | `output.bundleFonts` | No | `true`* | Whether to bundle font files in dist. *Defaults to `true` when `fontsDir` is set |
 
@@ -147,8 +147,9 @@ When `name` and `slug` are omitted, they're derived from the token key:
 | `tokens.css` | `{output.srcDir}/tokens.css` | Always | CSS custom properties with hardcoded values |
 | `fonts.css` | `{output.srcDir}/fonts.css` | When `fontFace` defined | `@font-face` declarations |
 | `base-styles.scss` | `{output.srcDir}/base-styles.scss` | When `baseStyles` defined | Base typography with `:where()` selectors |
+| `{prefix}-tokens.wp.css` | `{output.srcDir}/{prefix}-tokens.wp.css` | Always | CSS variables mapped to `--wp--preset--*` and `--wp--custom--*`, for stylesheets that load inside WordPress |
 | `tokens.css` | `{output.themeDir}/tokens.css` | Always | CSS variables for WordPress (hardcoded) |
-| `tokens.wp.css` | `{output.themeDir}/tokens.wp.css` | When `themeable: true` | CSS variables mapped to `--wp--preset--*` |
+| `tokens.wp.css` | `{output.themeDir}/tokens.wp.css` | When `themeable: true` | The same WP-mapped variables, enqueued by `integrate.php` |
 | `theme-{prefix}.json` | `{output.themeDir}/theme-{prefix}.json` | Always | WordPress settings and styles (filename uses the config `prefix`) |
 | `integrate.php` | `{output.themeDir}/integrate.php` | Always | PHP hooks for the theme.json cascade |
 | `fonts.css` | `{dist root}/fonts.css` | When `fontsDir` + `bundleFonts` | `@font-face` declarations with relative `./fonts/` paths for package distribution |
@@ -169,6 +170,8 @@ Some categories don't have native WordPress preset mappings. By default their to
 
 `zIndex` is excluded from theme.json entirely — it only produces CSS variables.
 
+In the WP-mapped tokens (`tokens.wp.css`), these tokens read their `--wp--custom--*` variable with the configured value as fallback, for example `--prefix--font-weight-bold: var(--wp--custom--font-weight--bold, 700)`. Keys follow WordPress's kebab-casing, so `2xl` becomes `--wp--custom--radius--2-xl`.
+
 Individual tokens in any of these categories can be marked `cssOnly: true` to exclude them from `settings.custom.*` as well, keeping them scoped to the CSS variable output only. See [Unified `cssOnly` Semantics](#unified-cssonly-semantics) below.
 
 ## Unified `cssOnly` Semantics
@@ -178,7 +181,7 @@ Individual tokens in any of these categories can be marked `cssOnly: true` to ex
 | Output | With `cssOnly: true` |
 |--------|---------------------|
 | `tokens.css` | CSS variable emitted normally |
-| `tokens.wp.css` (themeable mode) | CSS variable emitted with the hardcoded value — no `var(--wp--preset--*, fallback)` mapping |
+| `tokens.wp.css` | CSS variable emitted with the hardcoded value — no `var(--wp--preset--*, fallback)` or `var(--wp--custom--*, fallback)` mapping |
 | `theme.json` preset arrays (`settings.color.palette`, `settings.spacing.spacingSizes`, `settings.typography.fontFamilies`, `settings.typography.fontSizes`, `settings.shadow.presets`, …) | Excluded |
 | `theme.json` `settings.custom.*` (including `settings.custom.fontWeight`, `settings.custom.lineHeight`, `settings.custom.radius`, `settings.custom.transition`, `settings.custom.shadow`) | Excluded |
 | `baseStyles` reference → SCSS output | Still resolves to `var(--prefix--{segment}-{key})` — the CSS variable exists |

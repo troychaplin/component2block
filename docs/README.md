@@ -172,6 +172,12 @@ The generate step ensures `tokens.css` exists before Storybook or Vite needs it.
   - [Blocks](./wordpress/blocks.md) — Registering block plugins that use library tokens
   - [Editor Styles](./wordpress/editor-styles.md) — Loading styles inside the block editor iframe
   - [theme.json Reference](./wordpress/theme-json-reference.md) — Full settings and styles structure
+- [Block Themes](./block-themes/README.md) — Building a block theme from components with Block Runner (experimental)
+  - [component2block's Part](./block-themes/c2b.md) — What c2b produces for a block theme, and the default versus theme layer
+  - [Block Runner's Part](./block-themes/block-runner.md) — `convert`, custom rules and `validate`
+  - [The Bridge](./block-themes/bridge.md) — The glue code, and why it's separate from c2b
+  - [Setting Up a Project](./block-themes/setup.md) — Step-by-step setup for a new library
+  - [Decisions](./block-themes/decisions.md) — Reasoning, gotchas and open questions
 - [Advanced](./advanced/README.md) — Architecture and internal pipeline
   - [Architecture](./advanced/ARCHITECTURE.md) — Design decisions and project structure
   - [Token Flow](./advanced/token-flow.md) — How tokens flow from config to generated output

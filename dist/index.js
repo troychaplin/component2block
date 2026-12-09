@@ -60,6 +60,16 @@ export function generate(configPath, cwd) {
     };
     // CSS outputs
     writeGenerated('tokens.css', generateTokensCss(config));
+    // Tokens mapped onto the theme.json presets and custom values, for stylesheets
+    // that load inside WordPress (a block theme's own CSS, for one). Written to
+    // srcDir in every mode, and kept out of the aggregate, which already has
+    // tokens.css. The wpTheme copy below stays themeable-only, because
+    // integrate.php reads its presence as the themeable switch.
+    const tokensWpCss = generateTokensWpCss(config);
+    write(join(config.srcDir, prefixed('tokens.wp.css')), tokensWpCss);
+    if (config.emitScssAlongside) {
+        write(join(config.srcDir, prefixed('tokens.wp.scss')), tokensWpCss);
+    }
     writeGenerated('base-styles.css', generateBaseStylesCss(config));
     writeGenerated('layout.css', generateLayoutCss(config));
     writeGenerated('typography.css', generateTypographyCss(config));

@@ -27,13 +27,19 @@ The generator produces four different representations:
 
 Hardcoded value. Used during development and in non-WordPress consumers.
 
-### tokens.wp.css (WordPress, themeable)
+### tokens.wp.css (WordPress)
 
 ```css
 --mylib--color-primary: var(--wp--preset--color--primary, #0073aa);
+--mylib--font-weight-bold: var(--wp--custom--font-weight--bold, 700);
 ```
 
-Maps to the WordPress preset variable with the original value as fallback. If a theme overrides "primary" to `#e63946`, this variable follows the override.
+Maps each token to the WordPress variable theme.json produces for it, with the original value as fallback: presets to `--wp--preset--*`, and `settings.custom` tokens to `--wp--custom--*`. If a theme overrides "primary" to `#e63946`, this variable follows the override. `cssOnly` and `zIndex` tokens keep their hardcoded value.
+
+It's written in two places:
+
+- `{srcDir}/{prefix}-tokens.wp.css`, in every mode. Use it in stylesheets that load inside WordPress, such as a block theme's own CSS, so theme.json is the single source of every token.
+- `{wpTheme}/tokens.wp.css`, only when `themeable: true`. `integrate.php` enqueues it, and its presence is what switches `integrate.php` to themeable mode.
 
 ### theme.json (WordPress settings)
 

@@ -87,7 +87,7 @@ c2b.config.json → loadConfig() → C2bConfig (normalized)
   → generateTokensCss()      → tokens.css
   → generateFontsCss()       → fonts.css (if fontFace present)
   → generateContentScss()    → base-styles.scss (if baseStyles present)
-  → generateTokensWpCss()    → tokens.wp.css (if themeable: true)
+  → generateTokensWpCss()    → {prefix}-tokens.wp.css (srcDir, always) + tokens.wp.css (wpTheme, if themeable: true)
   → generateThemeJson()      → theme-{prefix}.json
   → generateIntegratePhp()   → integrate.php
 ```
